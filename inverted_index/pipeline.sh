@@ -43,9 +43,25 @@ madoop \
   -mapper ./map1.py \
   -reducer ./reduce1.py
 
-# Job 2
+# Job 2: Inverse document frequency
 madoop \
   -input output1 \
   -output output2 \
   -mapper ./map2.py \
   -reducer ./reduce2.py
+
+# Job 3: Normalization factor
+madoop \
+  -input output2 \
+  -output output3 \
+  -mapper ./map3.py \
+  -reducer ./reduce3.py
+
+# Job 4: Assemble final index, segmented by doc_id % 3
+madoop \
+  -input output3 \
+  -output output \
+  -mapper ./map4.py \
+  -reducer ./reduce4.py \
+  -partitioner ./partition.py \
+  -numReduceTasks 3
