@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Build the search server document database from the crawl directory."""
+import sqlite3
+import urllib.parse
+from pathlib import Path
+import bs4
+
+CRAWL_DIR = Path("inverted_index/crawl")
+DATABASE_PATH = Path("var/search.sqlite3")
+
+
+def get_summary(soup):
+    """Return a summary: the first substantial class-less paragraph."""
+    summary = ""
+    for paragraph in soup.find_all("p", class_=False):
+        text = paragraph.text
+        if text.strip() and len(text) > 50:
+            summary = text.strip()[0:247]
+            summary = summary.replace("\n", " ")
+            summary = summary + "..."
+            break
+    return summary
+
+
+def parse_document(path):
+    """Extract (docid, title, summary, url) from one crawled HTML file."""
+    with open(path, encoding="utf-8") as html_file:
+        soup = bs4.BeautifulSoup(html_file, "html.parser")
+    meta_docid = soup.find("meta", attrs={"cs4288_docid": True})
+    docid = int(meta_docid.get("cs4288_docid"))
+    title = soup.find("title").get_text(strip=True)
+    suffix = " - Wikipedia"
+    if title.endswith(suffix):
+        title = title[:-len(suffix)]
+    meta_url = soup.find("meta", attrs={"cs4288_url": True})
+    url = urllib.parse.unquote(meta_url.get("cs4288_url"))
+    return docid, title, get_summary(soup), url
+
+
+def main():
+    """Create var/search.sqlite3 with one documents row per crawled file."""
+    DATABASE_PATH.parent.mkdir(exist_ok=True)
+    connection = sqlite3.connect(DATABASE_PATH)
+    connection.executescript(
+        "DROP TABLE IF EXISTS documents;"
+        "CREATE TABLE documents ("
+        "  docid INTEGER PRIMARY KEY,"
+        "  title VARCHAR(150),"
+        "  summary VARCHAR(250),"
+        "  url VARCHAR(150)"
+        ");"
+    )
+    rows = [parse_document(path) for path in sorted(CRAWL_DIR.iterdir())]
+    connection.executemany("INSERT INTO documents VALUES (?, ?, ?, ?)", rows)
+    connection.commit()
+    connection.close()
+    print(f"Created {DATABASE_PATH}")
+
+
+if __name__ == "__main__":
+    main()
