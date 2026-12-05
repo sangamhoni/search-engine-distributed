@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build the search server document database from the crawl directory."""
 import sqlite3
-import urllib.parse
 from pathlib import Path
 import bs4
 
@@ -33,7 +32,7 @@ def parse_document(path):
     if title.endswith(suffix):
         title = title[:-len(suffix)]
     meta_url = soup.find("meta", attrs={"cs4288_url": True})
-    url = urllib.parse.unquote(meta_url.get("cs4288_url"))
+    url = meta_url.get("cs4288_url")
     return docid, title, get_summary(soup), url
 
 

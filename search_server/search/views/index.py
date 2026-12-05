@@ -2,6 +2,7 @@
 import threading
 import heapq
 import itertools
+import urllib.parse
 import flask
 import requests
 import search
@@ -45,6 +46,7 @@ def lookup_docs(hits):
         docs.append({
             "title": row["title"],
             "url": row["url"],
+            "url_text": urllib.parse.unquote(row["url"]),
             "summary": row["summary"] or "No summary available",
         })
     return docs
