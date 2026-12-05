@@ -39,6 +39,8 @@ output
 output*
 total_document_count.txt
 **/inverted_index/crawl/
+# Generated index segments (~140MB; regenerate via pipeline.sh, exceeds 20MB submit cap)
+index_server/index/inverted_index/inverted_index_*.txt
 
 # Python
 *.pyc
