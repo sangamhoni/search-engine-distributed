@@ -23,9 +23,8 @@ def get_db():
 
 
 @search.app.teardown_appcontext
-def close_db(error):
+def close_db(_error):
     """Commit and close the database connection at the end of a request."""
-    # pylint: disable=unused-argument
     sqlite_db = flask.g.pop("sqlite_db", None)
     if sqlite_db is not None:
         sqlite_db.commit()
